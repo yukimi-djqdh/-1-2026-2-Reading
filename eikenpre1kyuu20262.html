@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英検 2026年度第2回 準1級 リーディング</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: #dce3ec;
+    color: #1e293b;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* 公式S-CBT準拠ヘッダー */
+  header {
+    background: linear-gradient(180deg, #1e4273 0%, #153156 100%);
+    color: #fff;
+    height: 44px;
+    padding: 0 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #0e223d;
+    flex-shrink: 0;
+  }
+  .h-left { display: flex; align-items: center; gap: 10px; }
+  .grade-badge {
+    background: #fff;
+    color: #153156;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 2px 10px;
+    border-radius: 3px;
+  }
+  .exam-title { font-size: 14.5px; font-weight: bold; letter-spacing: 0.02em; }
+  .h-right { display: flex; align-items: center; gap: 12px; }
+
+  /* ヘッダー内 文字サイズ切替 */
+  .font-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: #e2e8f0;
+  }
+  .font-btn {
+    background: #fff;
+    color: #1e293b;
+    border: 1px solid #94a3b8;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .font-btn.active {
+    background: #f59e0b;
+    color: #fff;
+    border-color: #d97706;
+  }
+
+  .timer-box {
+    background: #0d213a;
+    border: 1px solid #4e73a3;
+    padding: 3px 12px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-box.urgent { background: #991b1b; border-color: #fca5a5; }
+  .timer-num { font-size: 16px; color: #ffeb3b; font-variant-numeric: tabular-nums; }
+  .timer-box.urgent .timer-num { color: #fff; }
+
+  /* メインワークスペース */
+  .workspace {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    padding: 6px;
+    gap: 6px;
+  }
+
+  /* 左側メイン領域 */
+  .main-pane {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #adb8c4;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 指示文バー */
+  .inst-bar {
+    background: #eef2f7;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 7px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .inst-text {
+    font-size: 13px;
+    font-weight: bold;
+    color: #0f172a;
+    line-height: 1.4;
+  }
+  .sec-tag {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #1e4273;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* コンテンツ分割エリア（大問1は単一ペイン、大問2・3は左右2分割） */
+  .split-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* 全体表示モード（長文を大きく全幅表示し、設問カラムを隠す） */
+  .split-body.wide-mode .passage-col {
+    width: 100%;
+    border-right: none;
+  }
+  .split-body.wide-mode .passage-scroll {
+    padding: 18px 34px;
+  }
+  .split-body.wide-mode .question-col {
+    display: none;
+  }
+
+  /* 左：長文パッセージ＋赤ペン・マーカーツール */
+  .passage-col {
+    width: 48%;
+    border-right: 2px solid #94a3b8;
+    display: none;
+    flex-direction: column;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .tool-bar {
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .tool-btn {
+    background: #fff;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e293b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tool-btn:hover { background: #f8fafc; }
+  .tool-btn.active-red { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+  .tool-btn.active-marker { background: #fef08a; border-color: #ca8a04; color: #854d0e; }
+  .tool-btn.active-eraser { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+  .tool-btn.wide-btn { margin-left: auto; }
+  .dot-red { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; display: inline-block; }
+  .dot-yellow { width: 8px; height: 8px; border-radius: 2px; background: #facc15; border: 1px solid #ca8a04; display: inline-block; }
+
+  .passage-scroll {
+    flex: 1;
+    overflow-y: auto;
+    position: relative;
+    padding: 14px 18px;
+    font-size: 14.5px;
+    line-height: 1.72;
+    user-select: text;
+  }
+  #drawCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #drawCanvas.drawing-mode {
+    pointer-events: auto;
+    cursor: crosshair;
+  }
+  .passage-title {
+    font-size: 15.5px;
+    font-weight: bold;
+    color: #0f172a;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .passage-scroll p { margin-bottom: 11px; text-indent: 1em; }
+  .blank-mark {
+    display: inline-block;
+    font-weight: bold;
+    color: #0f172a;
+    text-decoration: underline;
+    padding: 0 3px;
+  }
+  .blank-mark.current-blank {
+    background: #fef08a;
+    border-radius: 2px;
+  }
+
+  /* 右（または全幅）：設問・選択肢エリア */
+  .question-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 20px 28px;
+    background: #fff;
+    font-size: 14.5px;
+  }
+  .q-inner {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .q-stem-line {
+    line-height: 1.75;
+    margin-bottom: 18px;
+    white-space: pre-line;
+    user-select: text;
+    color: #0f172a;
+  }
+  .q-num-inline {
+    font-weight: bold;
+    margin-right: 6px;
+  }
+
+  /* 公式S-CBT風 4択リスト */
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-row {
+    display: flex;
+    align-items: center;
+    padding: 9px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    cursor: pointer;
+    background: #fff;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .choice-row:hover {
+    background: #f1f5f9;
+    border-color: #64748b;
+  }
+  .choice-row.selected {
+    background: #dbeafe;
+    border-color: #1d4ed8;
+    font-weight: bold;
+  }
+  .choice-num-box {
+    width: 22px;
+    height: 22px;
+    border: 1px solid #64748b;
+    border-radius: 2px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+    margin-right: 12px;
+    background: #f8fafc;
+    color: #1e293b;
+    flex-shrink: 0;
+  }
+  .choice-row.selected .choice-num-box {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+
+  /* あとで見直すボタン（選択肢の下配置） */
+  .flag-row {
+    margin-top: 16px;
+  }
+  .review-flag-btn {
+    background: #f8fafc;
+    border: 1px solid #94a3b8;
+    color: #1e293b;
+    padding: 5px 12px;
+    border-radius: 3px;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .review-flag-btn:hover { background: #f1f5f9; }
+  .review-flag-btn.flagged {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #b45309;
+  }
+
+  /* 最下部フッターナビ */
+  .main-footer-nav {
+    background: #eef2f7;
+    border-top: 1px solid #cbd5e1;
+    padding: 7px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .scbt-nav-btn {
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    border: 1px solid #64748b;
+    border-radius: 3px;
+    padding: 5px 18px;
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .scbt-nav-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  }
+  .scbt-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .q-progress-text {
+    font-size: 13px;
+    font-weight: bold;
+    color: #1e293b;
+  }
+
+  /* 右側サイドバー：あなたの解答 */
+  .answer-sidebar {
+    width: 225px;
+    background: #fff;
+    border: 1px solid #adb8c4;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .sidebar-title {
+    background: #2b4c7e;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    padding: 7px 6px;
+    border-bottom: 1px solid #1e365c;
+  }
+  .sidebar-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 3px 4px;
+  }
+  .ans-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3.5px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .ans-row:hover { background: #f1f5f9; }
+  .ans-row.current {
+    background: #fff7ed;
+    outline: 2px solid #ea580c;
+    outline-offset: -2px;
+    font-weight: bold;
+  }
+  .ans-qno {
+    width: 48px;
+    color: #1e293b;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .flag-dot { color: #d97706; font-size: 11px; }
+  .ans-nums {
+    display: flex;
+    gap: 3px;
+  }
+  .mini-num {
+    width: 21px;
+    height: 19px;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    color: #64748b;
+    background: #f8fafc;
+  }
+  .mini-num.picked {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+    font-weight: bold;
+  }
+
+  /* 右サイドバー最下部：終了ボタン */
+  .sidebar-footer {
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+    padding: 7px;
+  }
+  .btn-finish-scbt {
+    width: 100%;
+    background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+    color: #fff;
+    border: 1px solid #991b1b;
+    border-radius: 3px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-finish-scbt:hover {
+    background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+  }
+
+  /* モーダル共通（開始・確認ダイアログ・結果画面） */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    padding: 16px;
+  }
+  .modal {
+    background: #fff;
+    max-width: 680px;
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid #94a3b8;
+    overflow: hidden;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-head {
+    background: #1e4273;
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 15.5px;
+    font-weight: bold;
+  }
+  .modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin: 12px 0;
+  }
+  .time-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .time-select {
+    padding: 6px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    background: #fff;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .custom-time-box {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .custom-time-input {
+    width: 74px;
+    padding: 5px 8px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    text-align: right;
+  }
+  .btn-start {
+    width: 100%;
+    background: #e86c00;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-size: 15.5px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-start:hover { background: #cf5e00; }
+
+  /* 公式確認ダイアログ風ボタン群 */
+  .dialog-btns {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .dlg-btn {
+    min-width: 110px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid #64748b;
+    background: #fff;
+    color: #0f172a;
+  }
+  .dlg-btn.primary {
+    background: #1e4273;
+    color: #fff;
+    border-color: #1e4273;
+  }
+
+  /* 採点結果画面 */
+  .res-summary { background: #eef4fb; border: 1px solid #b8d0eb; padding: 14px; border-radius: 4px; margin-bottom: 14px; }
+  .res-score { font-size: 22px; font-weight: bold; color: #153156; text-align: center; margin-bottom: 10px; }
+  .res-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 13px; }
+  .res-card { background: #fff; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; }
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filter-btn { background: #fff; border: 1px solid #64748b; padding: 5px 12px; border-radius: 4px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+  .rev { border: 1px solid #cbd5e1; border-radius: 4px; padding: 12px 14px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.6; user-select: text; }
+  .rev.ok { border-left: 5px solid #16a34a; }
+  .rev.ng { border-left: 5px solid #dc2626; }
+  .exp-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 9px 12px; border-radius: 4px; margin-top: 8px; }
+  .trans-details { margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 9px 12px; background: #f8fafc; }
+  .trans-details summary { font-weight: bold; color: #153156; cursor: pointer; }
+  .trans-body { margin-top: 10px; font-size: 13.5px; line-height: 1.75; border-top: 1px solid #e2e8f0; padding-top: 8px; user-select: text; }
+
+  @media (max-width: 900px) {
+    body { height: auto; overflow: auto; }
+    .workspace { flex-direction: column; }
+    .split-body { flex-direction: column; }
+    .passage-col { width: 100%; border-right: none; border-bottom: 2px solid #94a3b8; max-height: 45vh; }
+    .answer-sidebar { width: 100%; max-height: 320px; }
+    .res-breakdown { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 開始画面 -->
+<div id="startScreen" class="overlay">
+  <div class="modal">
+    <div class="modal-head">英検S-CBT体験版 準1級 リーディングテスト（2026年度第2回）</div>
+    <div class="modal-body">
+      <p>2026年度第2回実用英語技能検定（2026年10月4日実施）の準1級リーディング全31問をS-CBT形式で演習できます。</p>
+      <div class="info-box">
+        <div style="font-weight:bold;color:#153156;margin-bottom:4px;">出題構成（全31問）</div>
+        <ul style="margin-left:18px;margin-bottom:12px;">
+          <li><strong>大問1（(1)〜(18)）</strong>：短文の語句空所補充（18問）</li>
+          <li><strong>大問2（(19)〜(24)）</strong>：長文の語句空所補充（2パッセージ・6問）</li>
+          <li><strong>大問3（(25)〜(31)）</strong>：長文の内容一致選択（2パッセージ・7問）</li>
+        </ul>
+        <div style="font-weight:bold;color:#153156;margin-bottom:4px;">試験時間の設定</div>
+        <div class="time-setting-row">
+          <select id="timeSelect" class="time-select" onchange="onTimeSelectChange()">
+            <option value="40">40分</option>
+            <option value="50" selected>50分</option>
+            <option value="60">60分</option>
+            <option value="custom">自分で時間を設定する</option>
+            <option value="0">時間制限なし</option>
+          </select>
+          <div id="customTimeBox" class="custom-time-box">
+            <input type="number" id="customMinutes" class="custom-time-input" min="1" max="180" value="45">
+            <span>分</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-start" onclick="startExam()">開始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 公式風2段階終了確認ダイアログ -->
+<div id="confirmDialog" class="overlay" style="display:none;">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">筆記試験（リーディングテスト）の終了</div>
+    <div class="modal-body" id="confirmDialogBody"></div>
+  </div>
+</div>
+
+<!-- 採点結果画面 -->
+<div id="resultScreen" class="overlay" style="display:none;">
+  <div class="modal" style="max-width:880px;">
+    <div class="modal-head">準1級 リーディングテスト 採点結果・解説</div>
+    <div class="modal-body">
+      <div class="res-summary">
+        <div class="res-score" id="resSum"></div>
+        <div class="res-breakdown" id="resBreak"></div>
+      </div>
+      <details class="trans-details">
+        <summary>📖 大問2・大問3 長文パッセージ全文の日本語訳を見る</summary>
+        <div class="trans-body" id="passageTransBox"></div>
+      </details>
+      <div class="filter-bar">
+        <button type="button" class="filter-btn" onclick="renderReview('all')">すべて表示（31問）</button>
+        <button type="button" class="filter-btn" onclick="renderReview('wrong')" style="border-color:#dc2626;color:#dc2626;">不正解・未解答のみ表示</button>
+        <button type="button" class="filter-btn" onclick="renderReview('flagged')" style="border-color:#d97706;color:#b45309;">あとで見直すのみ</button>
+      </div>
+      <div id="resList"></div>
+      <button type="button" class="btn-start" onclick="location.reload()">最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<!-- ヘッダー -->
+<header>
+  <div class="h-left">
+    <span class="grade-badge">Grade Pre-1</span>
+    <span class="exam-title">筆記試験（リーディングテスト）</span>
+  </div>
+  <div class="h-right">
+    <div class="font-ctrl">
+      <span>文字サイズ</span>
+      <button type="button" class="font-btn" onclick="setFontSize(13, this)">小</button>
+      <button type="button" class="font-btn active" onclick="setFontSize(14.5, this)">標準</button>
+      <button type="button" class="font-btn" onclick="setFontSize(16.5, this)">大</button>
+    </div>
+    <div id="timerBox" class="timer-box">
+      <span id="timerLabel">筆記試験 残り時間</span>
+      <span id="timerNum" class="timer-num">50:00</span>
+    </div>
+  </div>
+</header>
+
+<!-- メイン画面 -->
+<div class="workspace">
+  <section class="main-pane">
+    <div class="inst-bar">
+      <div class="inst-text" id="instText">To complete each item, choose the best word or phrase from among the four choices.</div>
+      <div class="sec-tag" id="secTag">Part 1</div>
+    </div>
+
+    <div class="split-body" id="splitBody">
+      <!-- 左側：長文パッセージ＋メモツール -->
+      <div class="passage-col" id="passageCol">
+        <div class="tool-bar">
+          <button type="button" class="tool-btn" id="btnRedPen" onclick="setTool('red')"><span class="dot-red"></span>赤ペン</button>
+          <button type="button" class="tool-btn" id="btnMarker" onclick="setTool('marker')"><span class="dot-yellow"></span>マーカー</button>
+          <button type="button" class="tool-btn" id="btnEraser" onclick="setTool('eraser')">消しゴム</button>
+          <button type="button" class="tool-btn" onclick="clearCurrentCanvas()">全消去</button>
+          <button type="button" class="tool-btn wide-btn" id="btnWideView" onclick="toggleWideView()">全体表示</button>
+        </div>
+        <div class="passage-scroll" id="passageScroll">
+          <div id="passageInner"></div>
+          <canvas id="drawCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 右側（大問1は全幅）：設問・選択肢 -->
+      <div class="question-col" id="questionCol">
+        <div class="q-inner">
+          <div class="q-stem-line" id="qStemLine"></div>
+          <div class="choices-list" id="choicesList"></div>
+          <div class="flag-row">
+            <button type="button" class="review-flag-btn" id="flagBtn" onclick="toggleFlag()">□ あとで見直す</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 最下部フッターナビ -->
+    <div class="main-footer-nav">
+      <button type="button" class="scbt-nav-btn" id="btnPrevBottom" onclick="goPrev()">▲ 前の問題へ</button>
+      <div class="q-progress-text" id="qProgressText">問題 (1) / 全 31 問</div>
+      <button type="button" class="scbt-nav-btn" id="btnNextBottom" onclick="goNext()">次の問題へ ▼</button>
+    </div>
+  </section>
+
+  <!-- 右サイドバー：あなたの解答 -->
+  <aside class="answer-sidebar">
+    <div class="sidebar-title">あなたの解答</div>
+    <div class="sidebar-list" id="sidebarList"></div>
+    <div class="sidebar-footer">
+      <button type="button" class="btn-finish-scbt" onclick="openConfirmStep1()">筆記試験を終了して試験終了</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+var PASSAGES = {
+  p2a: {
+    secLabel: "Part 2 (A)",
+    title: "The Y2K Bug",
+    html: '<div class="passage-title">The Y2K Bug</div>' +
+      '<p>From the mid-twentieth century, the use of computer systems increased rapidly, and many of them employed software that represented years with their final two digits. Some experts pointed out that the two-digit system <span class="blank-mark" id="bm-19">( 19 )</span>. For example, there was the question of what would happen in the year 2000 if computer systems incorrectly interpreted the final two digits to mean 1900 instead of 2000. Regardless, such concerns were largely brushed aside; the two-digit system saved space and became standard. As the new millennium approached, however, concerns reemerged that this so-called Y2K bug might cause malfunctions in infrastructure, such as banking, power plants, and air traffic control.</p>' +
+      '<p>In the 1990s, governments began to take the threat more seriously. Efforts centered around measures to deal with worst-case scenarios or focused on prevention by encouraging organizations in both public and private sectors to fix their computer codes. <span class="blank-mark" id="bm-20">( 20 )</span>, the United States funded efforts by the World Bank to increase awareness of the Y2K bug in developing nations, and the British government put the armed forces on standby, ready to assist the emergency services.</p>' +
+      '<p>On January 1, 2000, the more extreme predictions did not come to pass. Although some issues arose, they were generally relatively minor and easy to resolve. For supporters of Y2K-bug initiatives, the ongoing viability of major computer systems and essential services was seen as a success; disaster had been avoided. Some <span class="blank-mark" id="bm-21">( 21 )</span>. They questioned whether the threat had ever been as dangerous as predicted, and they suggested that governments had wasted billions of dollars on unnecessary prevention measures.</p>',
+    ja: '<strong>【大問2 A：The Y2K Bug（2000年問題）】</strong><br>' +
+      '20世紀半ばからコンピュータシステムの利用が急速に拡大し、その多くが西暦を下2桁で表現するソフトウェアを採用していた。一部の専門家は、この2桁方式には【(19) 限界があるかもしれない】と指摘した。例えば、2000年になった際、コンピュータシステムが下2桁を2000年ではなく1900年と誤って解釈したらどうなるのかという問題があった。それにもかかわらず、こうした懸念は概ね一蹴された。2桁方式は記憶容量を節約でき、標準となったのである。しかし新千年紀（ミレニアム）が近づくにつれ、いわゆるY2Kバグ（2000年問題）が銀行、発電所、航空管制などのインフラに誤作動を引き起こすのではないかという懸念が再燃した。<br>' +
+      '1990年代に入ると、各国政府はこの脅威をより深刻に受け止め始めた。取り組みは最悪の事態に対処する措置を中心とするか、官民双方の組織にコンピュータコードの修正を促す予防策に重点が置かれた。【(20) さらに】、アメリカは開発途上国における2000年問題の認識を高めるための世界銀行の取り組みに資金を提供し、イギリス政府は救急サービスを支援できるよう軍を待機態勢に置いた。<br>' +
+      '2000年1月1日、より極端な予測は現実のものとはならなかった。いくつかの問題は発生したものの、概して比較的軽微で解決しやすいものだった。2000年問題対策の支持者にとって、主要なコンピュータシステムや重要サービスが継続して機能したことは成功と見なされ、大惨事は回避されたのである。一方で、【(21) 異なる見方をする人々もいた】。彼らは脅威がそもそも予測されたほど危険だったのかと疑問を呈し、政府が不必要な予防策に何十億ドルもの資金を浪費したと主張した。'
+  },
+  p2b: {
+    secLabel: "Part 2 (B)",
+    title: "Searching for a Sixth Taste",
+    html: '<div class="passage-title">Searching for a Sixth Taste</div>' +
+      '<p>Scientists recognize five basic tastes: sweet, salty, sour, bitter, and umami. In 1908, the Japanese chemist Ikeda Kikunae identified umami as a distinct savory taste produced primarily by a chemical compound called glutamic acid. People had consumed foods rich in umami for centuries, including kombu, mushrooms, and fermented sauces. <span class="blank-mark" id="bm-22">( 22 )</span>, scientific agreement on umami\'s status was difficult to reach. In fact, it took nearly a hundred years of debate and experimental research before umami was recognized worldwide as a distinct basic taste.</p>' +
+      '<p>Determining whether a new taste qualifies as "basic" is a complex process. While there is no set of official criteria, scientists have proposed certain conditions that should be met. For one, the taste must be activated by distinct chemicals that are unrelated to other tastes. In addition, the taste <span class="blank-mark" id="bm-23">( 23 )</span>. For example, when a person tastes something sweet, the chemical insulin is released into the bloodstream.</p>' +
+      '<p>In recent years, several possible candidates for a sixth taste have been proposed, including starchy and fatty. Scientists are particularly interested in the fatty taste, as it has proved to be the strongest candidate so far. Fatty acids activate certain taste receptors that are located on the tongue, and the taste leads to measurable responses in the human body. Scientists point out that certain tastes <span class="blank-mark" id="bm-24">( 24 )</span>. For example, studies link reduced sensitivity to the fatty taste with overeating and conditions like obesity. Understanding taste more fully may help explain dietary choices and health outcomes.</p>',
+    ja: '<strong>【大問2 B：Searching for a Sixth Taste（第6の味覚を探して）】</strong><br>' +
+      '科学者たちは、甘味・塩味・酸味・苦味・うま味の5つの基本味を認めている。1908年、日本の化学者・池田菊苗は、主にグルタミン酸と呼ばれる化合物によって生み出される独特の風味として「うま味」を特定した。人々は昆布やキノコ、発酵調味料などうま味を豊富に含む食品を何世紀にもわたって摂取してきた。【(22) それにもかかわらず】、うま味の位置づけに関する科学的合意を得ることは困難だった。実際、うま味が独立した基本味として世界中で認められるまでには、約100年に及ぶ議論と実験研究を要した。<br>' +
+      '新しい味が「基本味」の資格を満たすかどうかを判断するのは複雑なプロセスである。公式な基準一式は存在しないものの、科学者たちは満たされるべき一定の条件を提案している。1つ目として、その味は他の味とは無関係な固有の化学物質によって活性化されなければならない。さらに、その味は【(23) 体内に身体的な反応を引き起こさなければならない】。例えば、人が甘いものを味わうと、インスリンという化学物質が血流中に分泌される。<br>' +
+      '近年、でんぷん味や脂味（脂肪味）など、第6の味覚の候補がいくつか提案されている。科学者たちは特に脂味に関心を寄せている。これまでのところ最も有力な候補であることが判明しているためだ。脂肪酸は舌にある特定の味覚受容体を活性化させ、その味は人体に測定可能な反応をもたらす。科学者たちは、特定の味が【(24) 食行動や健康に影響を与える】と指摘している。例えば、脂味に対する感受性の低下と過食や肥満のような状態とを関連づける研究がある。味覚をより深く理解することは、食事の選択や健康上の結果を説明するのに役立つかもしれない。'
+  },
+  p3a: {
+    secLabel: "Part 3 (A)",
+    title: "Employment Requirements for Welfare",
+    html: '<div class="passage-title">Employment Requirements for Welfare</div>' +
+      '<p>Every month, millions of low-income Americans rely on the United States\' Supplemental Nutrition Assistance Program (SNAP) to afford basic groceries. SNAP recipients receive benefits loaded onto an electronic card, which can be used at authorized stores to purchase food items. Despite the program\'s long history of success, in the 1990s, concerns that reliance on SNAP would decrease people\'s motivation to better themselves economically caused policymakers to introduce stricter employment requirements for certain SNAP participants. In particular, the reforms targeted able-bodied adults without dependents, such as single people living alone. It was hoped that the changes would motivate such individuals to seek employment and discourage long-term reliance on public support. Multiple studies that have examined the validity of these reforms, though, have indicated that the reforms had little or no effect on their overall employment rate.</p>' +
+      '<p>Opponents of the employment requirements also point out that while the policy is meant to apply to what are known as able-bodied adults without dependents, in practice, that category includes a wide range of people with varying levels of health, ability to work, and responsibility for others. For instance, individuals recovering from surgery, managing mental illness, or facing housing instability may be classified as "able-bodied" despite significant barriers to regular employment. Moreover, many low-wage jobs provide unpredictable or limited working hours, so people can find themselves falling below the required minimums through no fault of their own. This inconsistency between rigid policy definitions and real-world conditions often leads to the loss of food assistance among people who are actively trying to support themselves.</p>' +
+      '<p>Research has also demonstrated that when recessions occur and unemployment rises, the demand for food assistance increases. However, SNAP work requirements do not always adjust quickly or automatically to these changing conditions. This creates a situation where people who have recently become unemployed may suddenly lose eligibility for assistance because they no longer meet the minimum work hours. This also has broader consequences beyond individual hardship. SNAP benefits are typically spent immediately and within one\'s own community, helping to sustain demand in the economy. Without it, struggling areas lose not only food support but also a source of economic activity that could lessen the impact of job losses. By restricting access to SNAP benefits during economic downturns, the program loses its ability to protect both families and communities from deeper economic harm. Taken together, the flaws in efforts to enforce employment requirements for SNAP reveal a policy approach that some experts believe ignores both human needs and economic realities.</p>',
+    ja: '<strong>【大問3 A：Employment Requirements for Welfare（福祉受給における就労要件）】</strong><br>' +
+      '毎月、何百万人もの低所得アメリカ人が基本的な食料品を購入するために米国の補助的栄養支援プログラム（SNAP）に頼っている。SNAP受給者は電子カードにチャージされた給付金を受け取り、認定店舗で食料品の購入に使用できる。この制度の長い成功の歴史にもかかわらず、1990年代にはSNAPへの依存が人々の経済的自立への意欲を低下させるという懸念から、政策立案者は特定のSNAP参加者に対してより厳しい就労要件を導入した。特にこの改革は、一人暮らしの独身者など、扶養家族のいない健康な成人を対象とした。この変更がそうした人々の求職意欲を高め、公的支援への長期依存を抑止することが期待された。しかし、これらの改革の妥当性を検証した複数の研究では、改革が全体の雇用率にほとんど、あるいは全く影響を与えなかったことが示されている。<br>' +
+      '就労要件に反対する人々はまた、この政策がいわゆる「扶養家族のいない健康な成人」に適用されることを意図しているものの、実際にはその区分に健康状態や労働能力、他者への責任の度合いが異なる多様な人々が含まれていると指摘する。例えば、手術からの回復期にある人、精神疾患を抱える人、住居が不安定な人などが、通常の就労に大きな障壁があるにもかかわらず「健康（就労可能）」と分類されることがある。さらに、多くの低賃金労働は勤務時間が不規則であったり限られていたりするため、本人に落ち度がないにもかかわらず必要最低限の労働時間を下回ってしまうことがある。硬直的な政策の定義と現実の状況との間のこの矛盾は、自力で生計を立てようと積極的に努力している人々の間で食料支援の喪失につながることが多い。<br>' +
+      '研究ではさらに、景気後退が起きて失業率が上昇すると食料支援の需要が高まることも示されている。しかし、SNAPの就労要件はこうした変化する状況に必ずしも迅速かつ自動的に調整されない。これにより、最近失業した人々が最低労働時間を満たさなくなったために、突然支援の受給資格を失う事態が生じる。これは個人の困窮を超えたより広範な結果ももたらす。SNAPの給付金は通常、地域社会の中で即座に消費され、経済の需要を支えるのに役立っている。それがなければ、苦境にある地域は食料支援だけでなく、失業の影響を和らげ得る経済活動の源泉も失うことになる。景気後退期にSNAP給付へのアクセスを制限することで、この制度は家族と地域社会の双方をより深刻な経済的打撃から守る力を失ってしまう。総合すると、SNAPの就労要件を強制しようとする試みの欠陥は、人間のニーズと経済的現実の双方を無視していると一部の専門家が考える政策アプローチを浮き彫りにしている。'
+  },
+  p3b: {
+    secLabel: "Part 3 (B)",
+    title: "Saint Helena",
+    html: '<div class="passage-title">Saint Helena</div>' +
+      '<p>A navigator aboard a Portuguese vessel returning from India is credited with discovering the South Atlantic island of Saint Helena in 1502. Although it was uninhabited, the Portuguese did not establish a permanent settlement there. Instead, with abundant forests and resources, the island became a staging post for their ships to restock with water and other provisions. For approximately eighty years, this isolated island remained a secret, known only to the Portuguese. However, after English explorer Thomas Cavendish came across the island, that changed. Although the Dutch also attempted to control this strategically important island in the seventeenth century, it was an English trading company, the East India Company, that ultimately took possession of it.</p>' +
+      '<p>As more settlers arrived, infrastructure was developed, and the island became an important hub for the company\'s vessels. During its growth period, enslaved people were brought to the island to work on plantations. However, after Britain outlawed the slave trade in 1807, the British navy used the island as a base from which to intercept ships carrying slaves. Although the island remained a key port until well into the nineteenth century, it began to experience a decline. The introduction of steamships was a factor, as these vessels could travel longer distances than sailing ships without resupplying. It has also been argued that the Suez Canal, which opened in 1869 and provided a shorter route between Europe and Asia, had an impact.</p>' +
+      '<p>The British also utilized Saint Helena for another purpose. After Napoleon I, emperor of the French, was defeated at the Battle of Waterloo in 1815, he was captured. The year before, Napoleon had given up his title and been exiled to Elba, a Mediterranean island. However, he later escaped, returned to France, and regained power. This time, the British were determined to take no chances, and Saint Helena seemed the perfect choice. The island\'s isolated location would make it extremely difficult for any rescue mission to land without being spotted. The British even stationed some soldiers on Ascension Island—over one thousand kilometers away—to prevent its use as a base for any French rescue attempt. Not held in a standard prison, Napoleon mainly resided at a secure residence called Longwood House, where he was kept under constant surveillance until he died in 1821.</p>' +
+      '<p>From a geographic perspective, the volcanic island\'s isolation also contributed to the evolution of unique native animal and plant species over millions of years. Its physical geography is varied, with steep cliffs and forested interior highlands. Since the discovery of the island, however, its environment has been undermined. The introduction of invasive species and livestock, and resource exploitation through deforestation, have taken their toll, leading to the formation of semidesert areas. Nevertheless, community initiatives have been established to turn the tide on this habitat loss by replanting native trees. Although some native species are already extinct, there is optimism that recreating the forests that existed before colonization can secure the future of surviving native species.</p>',
+    ja: '<strong>【大問3 B：Saint Helena（セントヘレナ島）】</strong><br>' +
+      '1502年にインドから帰還するポルトガル船に乗っていた航海士が、南大西洋のセントヘレナ島を発見したとされている。無人島であったが、ポルトガル人はそこに恒久的な入植地を築かなかった。その代わり、豊かな森林と資源に恵まれたこの島は、自国の船が水やその他の食料品を補給する中継地となった。およそ80年間、この孤島はポルトガル人だけが知る秘密の場所であり続けた。しかし、イングランドの探検家トーマス・キャヴェンディッシュがこの島に遭遇したことで状況は変わった。17世紀にはオランダもこの戦略的に重要な島の支配を試みたが、最終的に領有権を獲得したのはイングランドの貿易会社である東インド会社であった。<br>' +
+      'より多くの入植者が到着するにつれてインフラが整備され、島は同社の船舶の重要な拠点となった。発展期には、プランテーションで働かせるために奴隷にされた人々が島へ連れてこられた。しかし、1807年にイギリスが奴隷貿易を非合法化すると、イギリス海軍は奴隷を運ぶ船を拿捕するための基地としてこの島を利用した。島は19世紀半ば過ぎまで主要な港であり続けたが、衰退し始めた。蒸気船の導入が一因であり、これらの船は補給なしで帆船よりも長距離を航行できた。また、1869年に開通しヨーロッパとアジアの間の短縮ルートを提供したスエズ運河も影響を与えたと論じられている。<br>' +
+      'イギリスはセントヘレナ島を別の目的でも利用した。フランス皇帝ナポレオン1世が1815年のワーテルローの戦いで敗北した後、彼は捕らえられた。その前年、ナポレオンは帝位を退き地中海のエルバ島に流刑となっていたが、後に脱出してフランスへ戻り権力を奪還していた。今回、イギリスは万が一のことも許さない決意であり、セントヘレナ島は完璧な選択肢に思われた。島の孤立した立地により、いかなる救出部隊も発見されずに上陸することは極めて困難であった。イギリスはフランスによる救出活動の拠点として使われるのを防ぐため、1,000キロメートル以上離れたアセンション島にさえ兵士を駐留させた。通常の刑務所に収容されたわけではなく、ナポレオンは主にロングウッド・ハウスと呼ばれる警備の厳重な邸宅に居住し、1821年に亡くなるまで常時監視下に置かれた。<br>' +
+      '地理学的観点から見ると、この火山島の孤立は何百万年にもわたる固有の動植物種の進化にも寄与した。険しい崖や森林に覆われた内陸の高地など、自然地理は多様である。しかし、島の発見以来、その環境は損なわれてきた。外来種や家畜の導入、森林伐採による資源搾取が打撃を与え、半砂漠地帯の形成につながった。それにもかかわらず、在来種の樹木を植え直すことでこの生息地喪失の流れを変えようとする地域住民の取り組みが設立されている。一部の在来種はすでに絶滅しているが、植民地化以前に存在した森林を再生することで、生き残っている在来種の未来を守れるという楽観的な見方がある。'
+  }
+};
+
+var QUESTIONS = [
+  {n:1, sec:1, passage:null, stem:"The cabin crew was forced to (      ) a passenger on the airplane when he started to become violent toward a person sitting near him.", c:["restrain","recharge","resume","reflect"], a:1, exp:"「機内で近くの席の人に暴力を振るい始めた乗客を、客室乗務員はやむを得ず( 取り押さえた / 拘束した )。」1:抑える・拘束する（restrain）、2:充電する、3:再開する、4:反射する・熟考する。"},
+  {n:2, sec:1, passage:null, stem:"Luna looked out of the window at the winter landscape, with its (      ) trees and empty fields.", c:["dizzy","keen","fussy","bare"], a:4, exp:"「ルナは窓の外の冬の景色を眺めた。そこには( 葉の落ちた・裸の )木々と何もない野原が広がっていた。」1:めまいがする、2:熱心な・鋭い、3:気難しい、4:裸の・むき出しの（bare）。"},
+  {n:3, sec:1, passage:null, stem:"Emir and Corinne were disappointed that they had to change their vacation (      ), but it was necessary for them to take a different route because of the storm.", c:["dignity","controversy","monarchy","itinerary"], a:4, exp:"「休暇の( 旅程 )を変更しなければならずがっかりしたが、嵐のため別ルートを通る必要があった。」1:尊厳、2:論争、3:君主制、4:旅程・旅行日程（itinerary）。"},
+  {n:4, sec:1, passage:null, stem:"The couple took regular walks to (      ) themselves with their new neighborhood. They wanted to learn their way around as quickly as possible.", c:["confine","inhibit","familiarize","seize"], a:3, exp:"familiarize oneself with ... で「〜に慣れる、〜をよく知る」。「新しい近所に( 慣れる )ため定期的に散歩をした。」1:閉じ込める、2:抑制する、3:慣れさせる（familiarize）、4:つかむ。"},
+  {n:5, sec:1, passage:null, stem:"A: Can we discuss that problem next week?\nB: No, I'm sorry. It's a matter of great (      ), so I need to have your answer today.", c:["diversion","maneuver","urgency","contempt"], a:3, exp:"a matter of great urgency で「非常に緊急を要する問題」。1:気晴らし・迂回、2:巧妙な動き・策略、3:緊急性（urgency）、4:軽蔑。"},
+  {n:6, sec:1, passage:null, stem:"The huge Christmas tree in the town square was a great sight in itself, but the colorful (      ) that decorated it made it truly beautiful.", c:["dwellings","refuges","prospects","ornaments"], a:4, exp:"「巨大なクリスマスツリーはそれ自体素晴らしい眺めだったが、それを飾る色とりどりの( 装飾品 )が本当に美しくしていた。」1:住居、2:避難所、3:見込み、4:装飾品・オーナメント（ornaments）。"},
+  {n:7, sec:1, passage:null, stem:"Peter spends most of his time at work doing (      ) tasks, like typing letters, answering phones, and filing documents.", c:["rugged","clerical","majestic","apt"], a:2, exp:"「手紙の入力、電話応対、書類整理といった( 事務的な )仕事に大半の時間を費やしている。」1:ごつごつした、2:事務の・書記の（clerical）、3:威厳のある、4:適切な・〜しがちな。"},
+  {n:8, sec:1, passage:null, stem:"The teacher warned the students not to (      ) in front of the school after classes, as it made the school look bad.", c:["loiter","scratch","mourn","applaud"], a:1, exp:"「学校の印象が悪くなるため、放課後に学校の前で( たむろする・ぶらぶらする )ことのないよう生徒たちに注意した。」1:ぶらぶらする・たむろする（loiter）、2:引っかく、3:嘆き悲しむ、4:拍手する。"},
+  {n:9, sec:1, passage:null, stem:"The woman was so (      ) with thoughts about her sick child that she did not notice when her husband arrived home.", c:["preoccupied","trespassed","grated","endorsed"], a:1, exp:"be preoccupied with ... で「〜のことで頭がいっぱいである、没頭している」。1:心奪われた・気を取られた（preoccupied）、2:不法侵入した、3:すりおろした、4:支持・裏書した。"},
+  {n:10, sec:1, passage:null, stem:"The government official's (      ) of the factory revealed that it was polluting the local river. The factory was soon ordered to stop.", c:["column","succession","inaction","inspection"], a:4, exp:"「政府職員による工場の( 立ち入り検査・視察 )によって、地元の川を汚染していることが明らかになった。」1:柱・コラム、2:連続・継承、3:無為・不作為、4:検査・視察（inspection）。"},
+  {n:11, sec:1, passage:null, stem:"The young politician was very (      ). He believed he could solve every social problem, but most of the older politicians thought his ideas were impractical.", c:["soothing","punctual","clumsy","idealistic"], a:4, exp:"「あらゆる社会問題を解決できると信じていたが、ベテラン政治家の多くは彼の考えを非現実的だと思っていた」より、4:理想主義的な（idealistic）が正解。1:心を落ち着かせる、2:時間を守る、3:不器用な。"},
+  {n:12, sec:1, passage:null, stem:"The horse has a (      ) habit of trying to chase its own tail. The owner has never seen any other horse do something so odd.", c:["peculiar","conceited","fragrant","transparent"], a:1, exp:"「自分の尻尾を追いかけようとする( 奇妙な・独特の )癖がある。飼い主はそんな奇妙なことをする馬を他に見たことがない。」1:奇妙な・特有の（peculiar）、2:うぬぼれた、3:香りのよい、4:透明な。"},
+  {n:13, sec:1, passage:null, stem:"The CEO of the company was a man of great (      ) in society. His connections with famous politicians and celebrities were well-known.", c:["distress","referral","detention","prominence"], a:4, exp:"a man of great prominence in society で「社会的に非常に著名・卓越した人物」。1:苦悩、2:紹介・照会、3:拘留、4:卓越・著名（prominence）。"},
+  {n:14, sec:1, passage:null, stem:"The author provided an (      ) of his new book on his website. He hoped that readers would enjoy the sample and buy the full version.", c:["inheritance","excerpt","odor","agenda"], a:2, exp:"「著者は自身のウェブサイトで新刊の( 抜粋 )を公開した。読者がサンプルを気に入って全編を購入することを期待していた。」1:遺産、2:抜粋・引用（excerpt）、3:におい、4:議題。"},
+  {n:15, sec:1, passage:null, stem:"After long discussions, the two sides were finally able to (      ) a deal that was acceptable to both of them.", c:["hammer out","jump in","weed out","step aside"], a:1, exp:"hammer out a deal で「（長い議論の末に）合意・取引をまとめ上げる」。1:苦心して作り上げる（hammer out）、2:飛び込む、3:取り除く、4:身を引く。"},
+  {n:16, sec:1, passage:null, stem:"Miranda plans to become a politician someday, so she is careful not to do anything that could be (      ) her in the future. She does not want a scandal to affect her chances of getting elected.", c:["held against","kept from","grown into","sailed through"], a:1, exp:"hold A against B で「Aを理由にBを恨む・Bに不利に働かせる」。「将来自分に( 不利に利用される )ようなことはしないよう気をつけている。」1:hold against（不利に働かせる）、2:妨げる、3:〜に成長する、4:楽々と通り抜ける。"},
+  {n:17, sec:1, passage:null, stem:"Debt adds up quickly, so people with credit cards must be careful not to (      ) large bills before checking how much they have spent.", c:["phase out","swear by","rub in","run up"], a:4, exp:"run up large bills で「（借金や請求額を）どんどん増やす・ため込む」。1:段階的に廃止する、2:絶対の信頼を置く、3:しつこく言う、4:（請求・借金を）膨らませる（run up）。"},
+  {n:18, sec:1, passage:null, stem:"When the villagers heard a major typhoon was coming, they (      ) preparing for the storm. They knew they had to hurry for their own safety.", c:["set about","took after","brought down","called on"], a:1, exp:"set about doing で「〜に取りかかる、〜し始める」。「大型台風が来ると聞くと、村人たちは嵐への備えに( 取りかかった )。」1:set about（取りかかる）、2:〜に似ている、3:引き下げる、4:訪問する・要請する。"},
+
+  {n:19, sec:2, passage:"p2a", stem:"Choose the best word or phrase for blank ( 19 ).", c:["was the only viable option","might have limitations","could only be understood by scientists","mainly benefited large businesses"], a:2, exp:"直後に「例えば2000年になった際、システムが下2桁を2000年ではなく1900年と誤って解釈したらどうなるのかという問題があった」と具体例が続くため、2「限界があるかもしれない（might have limitations）」が適切。"},
+  {n:20, sec:2, passage:"p2a", stem:"Choose the best word or phrase for blank ( 20 ).", c:["Furthermore","However","In any case","On the contrary"], a:1, exp:"前文で「1990年代に政府が脅威を深刻に受け止め、最悪の事態への対策やコード修正の奨励に力を入れた」と述べ、さらに米国や英国の具体的な政府施策を追加しているため、1「さらに（Furthermore）」が正解。"},
+  {n:21, sec:2, passage:"p2a", stem:"Choose the best word or phrase for blank ( 21 ).", c:["governments wanted their money back","problems could not be fixed","new bugs were found","people saw it differently"], a:4, exp:"直前で「Y2K対策の支持者にとっては大惨事を回避した成功と見なされた」とあるのに対し、後続文で「脅威がそもそもそれほど危険だったのか疑問を呈し、何十億ドルもの浪費だと主張した」と逆の見解が述べられているため、4「異なる見方をする人々もいた（Some people saw it differently.）」が正解。"},
+  {n:22, sec:2, passage:"p2b", stem:"Choose the best word or phrase for blank ( 22 ).", c:["In exchange","Consequently","Nevertheless","In short"], a:3, exp:"「人々は昆布やキノコなどうま味を豊富に含む食品を何世紀も摂取してきた」のに対し、「うま味の位置づけに関する科学的合意を得ることは困難だった」と逆接の関係にあるため、3「それにもかかわらず（Nevertheless）」が正解。"},
+  {n:23, sec:2, passage:"p2b", stem:"Choose the best word or phrase for blank ( 23 ).", c:["should be found in a range of food sources","must trigger a physical response in the body","should be easy for people to describe","must last for a certain amount of time"], a:2, exp:"直後の具体例「例えば、人が甘いものを味わうと、インスリンという化学物質が血流中に分泌される」に対応するため、2「体内に身体的な反応を引き起こさなければならない」が正解。"},
+  {n:24, sec:2, passage:"p2b", stem:"Choose the best word or phrase for blank ( 24 ).", c:["could lose their significance in the future","remain constant throughout a person's lifetime","often have cultural and historical significance","influence eating behavior and health"], a:4, exp:"直後に「例えば、脂味に対する感受性の低下と過食や肥満のような状態とを関連づける研究がある」と例示されているため、4「食行動や健康に影響を与える」が正解。"},
+
+  {n:25, sec:3, passage:"p3a", stem:"According to the first paragraph, studies of the effects of reforms to SNAP have shown that", c:["the changes seem to have had much more effect on people with dependents than on those who did not have them.","people who were removed from SNAP frequently returned to the program later with stronger motivation to remain employed.","although the changes were intended to encourage people to find jobs, they were mostly unsuccessful in doing so.","providing benefits through electronic cards rather than cash payments significantly increased recipients' willingness to search for stable employment."], a:3, exp:"第1段落末 \"Multiple studies that have examined the validity of these reforms, though, have indicated that the reforms had little or no effect on their overall employment rate.\"（改革は全体の雇用率にほとんど、あるいは全く影響を与えなかった）より、3「人々に仕事を見つけるよう促す意図があったにもかかわらず、その点では概ね失敗に終わった」が正解。"},
+  {n:26, sec:3, passage:"p3a", stem:"What do we learn about how employment requirements for SNAP can affect able-bodied adults without dependents?", c:["Rules often disqualify individuals who face barriers to employment that are real but may not be covered by official policies.","They allow people with irregular job schedules to receive payments as long as they work fewer hours than a full-time job.","The longer a person has been receiving SNAP benefits, the more likely they are to be affected by the changes.","People who are classified as able-bodied typically lose the opportunity to do part-time work."], a:1, exp:"第2段落 \"individuals recovering from surgery, managing mental illness, or facing housing instability may be classified as 'able-bodied' despite significant barriers to regular employment... This inconsistency between rigid policy definitions and real-world conditions often leads to the loss of food assistance\" より、1「規則は、現実には就労への障壁に直面しているものの公式方針でカバーされていない個人を受給資格から外してしまうことが多い」が正解。"},
+  {n:27, sec:3, passage:"p3a", stem:"What has research shown about the wider economic effects of employment requirements for SNAP benefits?", c:["They are much more effective for reducing unemployment rates when a recession is not as serious.","Evidence suggests that they tend to encourage recipients to relocate to areas where more jobs are available.","They tend to free up resources for other types of government programs that promote economic recovery.","Because SNAP benefits have the effect of stimulating local economies, enforcing work requirements can make it harder to recover from recessions."], a:4, exp:"第3段落 \"SNAP benefits are typically spent immediately and within one's own community, helping to sustain demand in the economy... By restricting access to SNAP benefits during economic downturns, the program loses its ability to protect both families and communities from deeper economic harm.\" より、4が正解。"},
+  {n:28, sec:3, passage:"p3b", stem:"What is one thing that happened after Saint Helena was discovered in 1502?", c:["Although there was evidence that vessels of other European nations had already visited, the Portuguese claimed the island for Portugal.","The Portuguese realized that they could profit from the island's wealth of natural resources by charging Dutch and other nations' vessels to restock there.","The East India Company quickly took control of the island before it was found by anyone else, allowing it to exploit the natural resources there.","The Portuguese were able to take advantage of the island's natural resources for decades because other nations were not aware of its existence."], a:4, exp:"第1段落 \"Instead, with abundant forests and resources, the island became a staging post for their ships to restock with water and other provisions. For approximately eighty years, this isolated island remained a secret, known only to the Portuguese.\" より、4「他国がその存在を知らなかったため、ポルトガル人は何十年もの間、島の天然資源を利用することができた」が正解。"},
+  {n:29, sec:3, passage:"p3b", stem:"What is one point the author of the passage makes about the use of Saint Helena as a port in the nineteenth century?", c:["Its use declined around 1807 because the British navy no longer needed it to patrol the South Atlantic in its fight against the slave trade.","A technological development in the shipping industry contributed to the decline of its utility as a resupply port for trade ships.","Even after 1807, some ships carrying slaves demanded the use of Saint Helena's port facilities before continuing their journeys across the South Atlantic.","Many nations continued to use it even after the Suez Canal opened because they had established facilities there that enabled them to resupply quickly."], a:2, exp:"第2段落 \"Although the island remained a key port until well into the nineteenth century, it began to experience a decline. The introduction of steamships was a factor, as these vessels could travel longer distances than sailing ships without resupplying.\" より、2「海運業界における技術発展（蒸気船の導入）が、貿易船の補給港としての有用性の低下に寄与した」が正解。"},
+  {n:30, sec:3, passage:"p3b", stem:"What do we learn about the British regarding their treatment of Napoleon I?", c:["They took as many precautions as they felt necessary to ensure that there could not be a repetition of the event that had occurred on Elba.","They should have considered relocating him to Ascension, as that island had more secure facilities than those on Saint Helena.","They would have preferred to hold him on the island of Elba because its proximity to Europe made it easier to keep British troops there.","They felt that he should have been kept in a regular prison, but there were no suitable facilities available on Saint Helena at that time."], a:1, exp:"第3段落 \"However, he later escaped, returned to France, and regained power. This time, the British were determined to take no chances... The British even stationed some soldiers on Ascension Island... to prevent its use as a base for any French rescue attempt.\" より、1「エルバ島で起きた出来事（脱出）が二度と繰り返されないよう、必要と考えられる限りの予防措置を講じた」が正解。"},
+  {n:31, sec:3, passage:"p3b", stem:"Regarding Saint Helena's environment, the author of the passage concludes that", c:["it would be better for local environmental initiatives to focus on removing invasive species that have caused damage rather than spending money on replanting efforts.","efforts by Saint Helena islanders to restore forests damaged by centuries of exploitation could contribute to improvements in the island's natural environment.","the interior highlands have likely been able to avoid the environmental damage that other areas have suffered from due to their inaccessibility.","the local community should consider introducing animal species from other South Atlantic islands that are similar to those that have become extinct on Saint Helena."], a:2, exp:"第4段落 \"Nevertheless, community initiatives have been established to turn the tide on this habitat loss by replanting native trees. Although some native species are already extinct, there is optimism that recreating the forests that existed before colonization can secure the future of surviving native species.\" より、2「何世紀にもわたる搾取で損なわれた森林を再生しようとするセントヘレナ島民の取り組みは、島の自然環境の改善に貢献し得る」が正解。"}
+];
+
+var curIdx = 0;
+var ans = new Array(31).fill(null);
+var flags = new Array(31).fill(false);
+var totalSec = 3000;
+var elapsedSec = 0;
+var unlimited = false;
+var timerId = null;
+var curPassageKey = null;
+
+var activeTool = null;
+var isDrawing = false;
+var canvasStore = {};
+
+function onTimeSelectChange() {
+  var sel = document.getElementById("timeSelect").value;
+  document.getElementById("customTimeBox").style.display = (sel === "custom") ? "inline-flex" : "none";
+}
+
+function setFontSize(px, btn) {
+  document.getElementById("passageScroll").style.fontSize = px + "px";
+  document.getElementById("questionCol").style.fontSize = px + "px";
+  document.querySelectorAll(".font-btn").forEach(function(b) { b.classList.remove("active"); });
+  if (btn) btn.classList.add("active");
+  if (curPassageKey) resizeCanvasPreserve();
+}
+
+function formatTime(s) {
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return (m < 10 ? "0" + m : m) + ":" + (r < 10 ? "0" + r : r);
+}
+
+function startTimer() {
+  var box = document.getElementById("timerBox");
+  var num = document.getElementById("timerNum");
+  timerId = setInterval(function() {
+    if (unlimited) {
+      elapsedSec++;
+      num.textContent = formatTime(elapsedSec);
+    } else {
+      totalSec--;
+      if (totalSec <= 300) box.classList.add("urgent");
+      num.textContent = formatTime(Math.max(0, totalSec));
+      if (totalSec <= 0) {
+        clearInterval(timerId);
+        alert("試験時間が終了しました。採点画面へ移動します。");
+        finishExam();
+      }
+    }
+  }, 1000);
+}
+
+function buildSidebar() {
+  var list = document.getElementById("sidebarList");
+  list.innerHTML = "";
+  QUESTIONS.forEach(function(q, idx) {
+    var row = document.createElement("div");
+    row.className = "ans-row";
+    row.id = "ans-row-" + idx;
+    row.onclick = function() { renderQuestion(idx); };
+
+    var qno = document.createElement("div");
+    qno.className = "ans-qno";
+    qno.id = "ans-qno-" + idx;
+    qno.innerHTML = "<span>(" + q.n + ")</span><span class='flag-dot' id='fdot-" + idx + "'></span>";
+
+    var nums = document.createElement("div");
+    nums.className = "ans-nums";
+    for (var k = 1; k <= 4; k++) {
+      var b = document.createElement("span");
+      b.className = "mini-num";
+      b.id = "mnum-" + idx + "-" + k;
+      b.textContent = k;
+      nums.appendChild(b);
+    }
+
+    row.appendChild(qno);
+    row.appendChild(nums);
+    list.appendChild(row);
+  });
+}
+
+function updateSidebar() {
+  QUESTIONS.forEach(function(q, idx) {
+    var row = document.getElementById("ans-row-" + idx);
+    if (!row) return;
+    row.classList.toggle("current", idx === curIdx);
+    var fdot = document.getElementById("fdot-" + idx);
+    if (fdot) fdot.textContent = flags[idx] ? "🚩" : "";
+    for (var k = 1; k <= 4; k++) {
+      var mn = document.getElementById("mnum-" + idx + "-" + k);
+      if (mn) mn.classList.toggle("picked", ans[idx] === k);
+    }
+  });
+  var curRow = document.getElementById("ans-row-" + curIdx);
+  if (curRow) curRow.scrollIntoView({ block: "nearest" });
+}
+
+function setTool(tool) {
+  activeTool = (activeTool === tool) ? null : tool;
+  document.getElementById("btnRedPen").classList.toggle("active-red", activeTool === "red");
+  document.getElementById("btnMarker").classList.toggle("active-marker", activeTool === "marker");
+  document.getElementById("btnEraser").classList.toggle("active-eraser", activeTool === "eraser");
+  var canvas = document.getElementById("drawCanvas");
+  if (activeTool) {
+    canvas.classList.add("drawing-mode");
+  } else {
+    canvas.classList.remove("drawing-mode");
+  }
+}
+
+function clearCurrentCanvas() {
+  var canvas = document.getElementById("drawCanvas");
+  if (canvas) {
+    var ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  if (curPassageKey) {
+    delete canvasStore[curPassageKey];
+  }
+}
+
+function resetWideView() {
+  var body = document.getElementById("splitBody");
+  var btn = document.getElementById("btnWideView");
+  if (body.classList.contains("wide-mode")) {
+    body.classList.remove("wide-mode");
+    btn.classList.remove("active-eraser");
+    btn.textContent = "全体表示";
+  }
+}
+
+function toggleWideView() {
+  var body = document.getElementById("splitBody");
+  var btn = document.getElementById("btnWideView");
+  var isWide = body.classList.toggle("wide-mode");
+  btn.classList.toggle("active-eraser", isWide);
+  btn.textContent = isWide ? "分割表示に戻す" : "全体表示";
+  setTimeout(resizeCanvasPreserve, 0);
+}
+
+function setupCanvasForPassage(pKey) {
+  var sc = document.getElementById("passageScroll");
+  var inner = document.getElementById("passageInner");
+  var canvas = document.getElementById("drawCanvas");
+  canvas.width = sc.clientWidth;
+  canvas.height = Math.max(sc.clientHeight, inner.scrollHeight + 28);
+  var ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (canvasStore[pKey]) {
+    var img = new Image();
+    img.onload = function() { ctx.drawImage(img, 0, 0); };
+    img.src = canvasStore[pKey];
+  }
+}
+
+function resizeCanvasPreserve() {
+  if (!curPassageKey) return;
+  var canvas = document.getElementById("drawCanvas");
+  canvasStore[curPassageKey] = canvas.toDataURL();
+  setupCanvasForPassage(curPassageKey);
+}
+
+(function initCanvasEvents() {
+  var canvas = document.getElementById("drawCanvas");
+  var ctx = canvas.getContext("2d");
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+  function startDraw(e) {
+    if (!activeTool) return;
+    e.preventDefault();
+    isDrawing = true;
+    var p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function moveDraw(e) {
+    if (!isDrawing || !activeTool) return;
+    e.preventDefault();
+    var p = getPos(e);
+    if (activeTool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+    } else if (activeTool === "marker") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "butt";
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+    }
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function endDraw() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    if (curPassageKey) canvasStore[curPassageKey] = canvas.toDataURL();
+  }
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", moveDraw, { passive: false });
+  window.addEventListener("touchend", endDraw);
+  window.addEventListener("resize", resizeCanvasPreserve);
+})();
+
+function renderQuestion(idx) {
+  if (idx < 0 || idx >= QUESTIONS.length) return;
+  resetWideView();
+  curIdx = idx;
+  var q = QUESTIONS[idx];
+
+  var instMap = {
+    1: "To complete each item, choose the best word or phrase from among the four choices.",
+    2: "Read each passage and choose the best word or phrase from among the four choices for each blank.",
+    3: "Read each passage and choose the best answer from among the four choices for each question."
+  };
+  document.getElementById("instText").textContent = instMap[q.sec];
+  document.getElementById("secTag").textContent = q.passage ? PASSAGES[q.passage].secLabel : "Part 1";
+  document.getElementById("qProgressText").textContent = "問題 (" + q.n + ") / 全 31 問";
+
+  var pCol = document.getElementById("passageCol");
+  if (q.passage) {
+    pCol.style.display = "flex";
+    if (curPassageKey !== q.passage) {
+      if (curPassageKey) {
+        canvasStore[curPassageKey] = document.getElementById("drawCanvas").toDataURL();
+      }
+      document.getElementById("passageInner").innerHTML = PASSAGES[q.passage].html;
+      document.getElementById("passageScroll").scrollTop = 0;
+      curPassageKey = q.passage;
+      setTimeout(function() { setupCanvasForPassage(q.passage); }, 0);
+    } else {
+      setTimeout(resizeCanvasPreserve, 0);
+    }
+    document.querySelectorAll(".blank-mark").forEach(function(el) {
+      el.classList.remove("current-blank");
+    });
+    var activeBm = document.getElementById("bm-" + q.n);
+    if (activeBm) {
+      activeBm.classList.add("current-blank");
+      activeBm.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  } else {
+    if (curPassageKey) {
+      canvasStore[curPassageKey] = document.getElementById("drawCanvas").toDataURL();
+    }
+    pCol.style.display = "none";
+    curPassageKey = null;
+  }
+
+  document.getElementById("qStemLine").innerHTML =
+    "<span class='q-num-inline'>(" + q.n + ")</span>" + q.stem;
+
+  var fb = document.getElementById("flagBtn");
+  fb.classList.toggle("flagged", flags[idx]);
+  fb.textContent = flags[idx] ? "☑ あとで見直す（解除）" : "□ あとで見直す";
+
+  var list = document.getElementById("choicesList");
+  list.innerHTML = "";
+  q.c.forEach(function(txt, ci) {
+    var num = ci + 1;
+    var row = document.createElement("div");
+    row.className = "choice-row" + (ans[idx] === num ? " selected" : "");
+    row.innerHTML = "<span class='choice-num-box'>" + num + "</span><span>" + txt + "</span>";
+    row.onclick = function() {
+      ans[idx] = num;
+      document.querySelectorAll(".choice-row").forEach(function(r, k) {
+        r.classList.toggle("selected", k + 1 === num);
+      });
+      updateSidebar();
+    };
+    list.appendChild(row);
+  });
+
+  document.getElementById("btnPrevBottom").disabled = (idx === 0);
+  document.getElementById("btnNextBottom").disabled = (idx === 30);
+  updateSidebar();
+  document.getElementById("questionCol").scrollTop = 0;
+}
+
+function toggleFlag() {
+  flags[curIdx] = !flags[curIdx];
+  renderQuestion(curIdx);
+}
+
+function goPrev() {
+  if (curIdx > 0) renderQuestion(curIdx - 1);
+}
+
+function goNext() {
+  if (curIdx < 30) renderQuestion(curIdx + 1);
+}
+
+function openConfirmStep1() {
+  var unanswered = ans.filter(function(v) { return v === null; }).length;
+  var warn = unanswered > 0 ? "<p style='color:#b91c1c;font-weight:bold;margin-bottom:8px;'>※未解答の問題が " + unanswered + " 問あります。</p>" : "";
+  document.getElementById("confirmDialogBody").innerHTML =
+    warn +
+    "<p>筆記試験（リーディングテスト）はすべて解答済みですか？<br>" +
+    "一度「はい」を押すと，筆記試験（リーディングテスト）は終了となり，試験に戻ることはできません。<br>" +
+    "まだ，未解答の問題や見直したい問題が残っている場合は，「いいえ」を押して試験に戻ってください。<br>" +
+    "筆記試験（リーディングテスト）を終了する場合は，「はい」を押してください。</p>" +
+    "<div class='dialog-btns'>" +
+    "<button type='button' class='dlg-btn primary' onclick='openConfirmStep2()'>はい</button>" +
+    "<button type='button' class='dlg-btn' onclick='closeConfirmDialog()'>いいえ</button>" +
+    "</div>";
+  document.getElementById("confirmDialog").style.display = "flex";
+}
+
+function openConfirmStep2() {
+  document.getElementById("confirmDialogBody").innerHTML =
+    "<p>本当に筆記試験（リーディングテスト）を終了しますか？<br>" +
+    "一度「はい」を押すと，筆記試験（リーディングテスト）は終了となり，試験に戻ることはできません。<br>" +
+    "筆記試験（リーディングテスト）を終了する場合は，「はい」を押してください。</p>" +
+    "<div class='dialog-btns'>" +
+    "<button type='button' class='dlg-btn primary' onclick='closeConfirmDialog(); finishExam();'>はい</button>" +
+    "<button type='button' class='dlg-btn' onclick='closeConfirmDialog()'>いいえ</button>" +
+    "</div>";
+}
+
+function closeConfirmDialog() {
+  document.getElementById("confirmDialog").style.display = "none";
+}
+
+function finishExam() {
+  clearInterval(timerId);
+  var totalOk = 0, s1 = 0, s2 = 0, s3 = 0;
+  QUESTIONS.forEach(function(q, i) {
+    if (ans[i] === q.a) {
+      totalOk++;
+      if (q.sec === 1) s1++;
+      else if (q.sec === 2) s2++;
+      else s3++;
+    }
+  });
+
+  document.getElementById("resSum").textContent =
+    "総合得点: " + totalOk + " / 31 問正解（正答率 " + Math.round(totalOk / 31 * 100) + "%）";
+
+  document.getElementById("resBreak").innerHTML =
+    "<div class='res-card'><strong>大問1（短文空所）</strong><br>" + s1 + " / 18 問</div>" +
+    "<div class='res-card'><strong>大問2（長文空所）</strong><br>" + s2 + " / 6 問</div>" +
+    "<div class='res-card'><strong>大問3（内容一致）</strong><br>" + s3 + " / 7 問</div>";
+
+  document.getElementById("passageTransBox").innerHTML =
+    PASSAGES.p2a.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p2b.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p3a.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p3b.ja;
+
+  renderReview("all");
+  document.getElementById("resultScreen").style.display = "flex";
+}
+
+function renderReview(mode) {
+  var list = document.getElementById("resList");
+  list.innerHTML = "";
+  var shown = 0;
+  QUESTIONS.forEach(function(q, i) {
+    var u = ans[i];
+    var ok = u === q.a;
+    if (mode === "wrong" && ok) return;
+    if (mode === "flagged" && !flags[i]) return;
+    shown++;
+    var d = document.createElement("div");
+    d.className = "rev " + (ok ? "ok" : "ng");
+    var flagTag = flags[i] ? " <span style='color:#d97706;'>[🚩あとで見直す]</span>" : "";
+    d.innerHTML =
+      "<strong>(" + q.n + ") 大問" + q.sec + ": " + (ok ? "○ 正解" : "× 不正解") + flagTag + "</strong><br>" +
+      "<div style='margin:4px 0;color:#334155;'>" + q.stem.replace(/\n/g, "<br>") + "</div>" +
+      "あなたの解答: <strong>" + (u ? u + ". " + q.c[u - 1] : "未解答") + "</strong> / " +
+      "正解: <strong style='color:#15803d;'>" + q.a + ". " + q.c[q.a - 1] + "</strong>" +
+      "<div class='exp-box'><strong>解説:</strong> " + q.exp + "</div>";
+    list.appendChild(d);
+  });
+  if (shown === 0) {
+    list.innerHTML = "<p style='text-align:center;color:#64748b;padding:20px;'>該当する問題はありません。</p>";
+  }
+}
+
+function startExam() {
+  var sel = document.getElementById("timeSelect").value;
+  var mins = 50;
+  if (sel === "custom") {
+    var raw = parseInt(document.getElementById("customMinutes").value, 10);
+    if (isNaN(raw) || raw < 1 || raw > 180) {
+      alert("1〜180分の間で入力してください。");
+      return;
+    }
+    mins = raw;
+  } else {
+    mins = parseInt(sel, 10);
+  }
+
+  if (mins === 0) {
+    unlimited = true;
+    document.getElementById("timerLabel").textContent = "経過時間";
+    document.getElementById("timerNum").textContent = "00:00";
+  } else {
+    unlimited = false;
+    totalSec = mins * 60;
+    document.getElementById("timerLabel").textContent = "筆記試験 残り時間";
+    document.getElementById("timerNum").textContent = formatTime(totalSec);
+  }
+  document.getElementById("startScreen").style.display = "none";
+  buildSidebar();
+  renderQuestion(0);
+  startTimer();
+}
+</script>
+</body>
+</html>
